@@ -1,7 +1,7 @@
 Name:       hexagonrpc
 # renovate: datasource=github-tags depName=linux-msm/hexagonrpc
 Version:    0.5.0
-Release:    1
+Release:    2
 Summary:    FastRPC ioctl wrapper and a reverse tunnel
 
 License:    GPLv3+
@@ -10,6 +10,10 @@ Source0:    https://github.com/linux-msm/%{name}/archive/refs/tags/v%{version}.t
 
 Source4:    sysusers.conf
 Source5:    10-fastrpc.rules
+
+# The ADSP units conflict with suspend.target and nothing restarts them on
+# resume, so the first suspend leaves the device without sensors.
+Patch0:     0001-data-keep-the-ADSP-daemons-running-across-suspend.patch
 
 BuildRequires:  gcc
 BuildRequires:  meson
@@ -35,7 +39,7 @@ Requires: %{name} = %{version}-%{release}
 %{summary}.
 
 %prep
-%setup -q -n %{name}-%{version}
+%autosetup -p1 -n %{name}-%{version}
 
 %build
 %meson

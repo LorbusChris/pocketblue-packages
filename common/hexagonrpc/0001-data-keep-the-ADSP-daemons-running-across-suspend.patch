@@ -1,0 +1,47 @@
+From 27a1ea286eb5655d3f59a1a6c47c098001d801c5 Mon Sep 17 00:00:00 2001
+From: Christian Glombek <lorbus@fedoraproject.org>
+Date: Mon, 21 Dec 2026 05:48:33 +0100
+Subject: [PATCH] data: keep the ADSP daemons running across suspend
+
+The ADSP units conflict with suspend.target, so systemd stops them when
+the system suspends, and nothing starts them again on resume: after the
+first suspend there are no sensors until the next boot. The SDSP unit
+has no such conflict.
+
+hexagonrpcd-adsp-sensorspd keeps serving the ADSP across a deep
+suspend/resume cycle on a Fairphone 5 (QCM6490), with sensors working
+after resume, so drop the conflict rather than add a resume path.
+
+Assisted-by: LLM
+---
+ data/hexagonrpcd-adsp-rootpd.service.in    | 2 --
+ data/hexagonrpcd-adsp-sensorspd.service.in | 2 --
+ 2 files changed, 4 deletions(-)
+
+diff --git a/data/hexagonrpcd-adsp-rootpd.service.in b/data/hexagonrpcd-adsp-rootpd.service.in
+index bd37175..8bd8a0c 100644
+--- a/data/hexagonrpcd-adsp-rootpd.service.in
++++ b/data/hexagonrpcd-adsp-rootpd.service.in
+@@ -1,7 +1,5 @@
+ [Unit]
+ Description=Server for FastRPC remote procedure calls from Qualcomm ADSP - RootPD
+-Conflicts=suspend.target
+-Before=suspend.target
+ # FIXME: Remove this once hexagonrpcd can serve rootpd on the ADSP
+ # of the SDM845 devices
+ ConditionPathExists=!/dev/fastrpc-sdsp
+diff --git a/data/hexagonrpcd-adsp-sensorspd.service.in b/data/hexagonrpcd-adsp-sensorspd.service.in
+index 23d31a4..4dfd98e 100644
+--- a/data/hexagonrpcd-adsp-sensorspd.service.in
++++ b/data/hexagonrpcd-adsp-sensorspd.service.in
+@@ -1,7 +1,5 @@
+ [Unit]
+ Description=Server for FastRPC remote procedure calls from Qualcomm ADSP - sensorspd
+-Conflicts=suspend.target
+-Before=suspend.target
+ # This service shouldn't be run on devices with an SDSP
+ ConditionPathExists=!/dev/fastrpc-sdsp
+ ConditionPathExists=/dev/fastrpc-adsp
+-- 
+2.56.1
+
