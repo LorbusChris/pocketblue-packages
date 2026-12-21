@@ -7,7 +7,7 @@
 # through the path-filtered webhook.
 #
 # renovate: datasource=git-refs depName=https://github.com/pocketblue/blob-wrangler branch=pocketblue-fixes
-BLOB_WRANGLER_COMMIT=798629543c85172a1a2b38d57342a8575ac7a490
+BLOB_WRANGLER_COMMIT=d3a701b5158b54dea4f64ca623b200f5d8a10b06
 
 srpm:
 	dnf install -y packit cargo git rpm-build
