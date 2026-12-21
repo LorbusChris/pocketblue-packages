@@ -9,7 +9,7 @@
 # could follow it.
 #
 # renovate: datasource=github-tags depName=linux-surface/iptsd
-IPTSD_REF=v3.1.1
+IPTSD_REF=v3.1.2
 
 srpm:
 	dnf install -y rpkg git
