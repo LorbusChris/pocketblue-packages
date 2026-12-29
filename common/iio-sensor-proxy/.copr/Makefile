@@ -7,7 +7,7 @@
 # versions.
 #
 # renovate: datasource=git-refs depName=https://gitlab.freedesktop.org/hadess/iio-sensor-proxy branch=master
-IIO_COMMIT=ca0d5b08bd647afc5f8ead3ce00a44018fbc633f
+IIO_COMMIT=6715cb6c931d1d832a0194aaf9b37803207719ae
 
 srpm:
 	dnf install -y rpkg rpmdevtools curl
