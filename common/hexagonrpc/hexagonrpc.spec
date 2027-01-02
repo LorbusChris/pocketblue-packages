@@ -1,19 +1,21 @@
 Name:       hexagonrpc
-# renovate: datasource=github-tags depName=linux-msm/hexagonrpc
-Version:    0.5.0
-Release:    2
+# Upstream's main branch of 2026-11-22, 21 commits after v0.5.0
+%global commit 3702396f3ef64a9e56af3aabc4d926f7007dd7ea
+Version:    0.5.0^20261122git3702396
+# 0: Fedora has no build of it; lorbus.1: our first
+Release:    0.lorbus.1%{?dist}
 Summary:    FastRPC ioctl wrapper and a reverse tunnel
 
 License:    GPLv3+
 URL:        https://github.com/linux-msm/hexagonrpc/
-Source0:    https://github.com/linux-msm/%{name}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+Source0:    https://github.com/linux-msm/%{name}/archive/%{commit}.tar.gz#/%{name}-%{commit}.tar.gz
 
 Source4:    sysusers.conf
 Source5:    10-fastrpc.rules
 
-# The ADSP units conflict with suspend.target and nothing restarts them on
-# resume, so the first suspend leaves the device without sensors.
-Patch0:     0001-data-keep-the-ADSP-daemons-running-across-suspend.patch
+# https://github.com/linux-msm/hexagonrpc/pull/37: the sensors are gone after the
+# first suspend otherwise
+Patch0:     0001-data-Keep-the-ADSP-daemons-running-in-suspend.patch
 
 BuildRequires:  gcc
 BuildRequires:  meson
@@ -39,7 +41,7 @@ Requires: %{name} = %{version}-%{release}
 %{summary}.
 
 %prep
-%autosetup -p1 -n %{name}-%{version}
+%autosetup -p1 -n %{name}-%{commit}
 
 %build
 %meson
@@ -62,6 +64,9 @@ fi
 
 install -D -m 644 %{SOURCE4} %{buildroot}%{_sysusersdir}/fastrpc.conf
 install -D -m 644 %{SOURCE5} %{buildroot}%{_udevrulesdir}/10-fastrpc.rules
+
+%check
+%meson_test
 
 %pre
 %sysusers_create_compat %{SOURCE4}
@@ -97,4 +102,5 @@ install -D -m 644 %{SOURCE5} %{buildroot}%{_udevrulesdir}/10-fastrpc.rules
 %{_libdir}/libhexagonrpc.so
 
 %changelog
-%autochangelog
+* Sat Jan 02 2027 Christian Glombek <lorbus@fedoraproject.org> - 0.5.0^20261122git3702396-0.lorbus.1
+- Upstream's main branch, with pull request 37
