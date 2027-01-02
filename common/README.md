@@ -6,6 +6,7 @@ These packages are not available in any other repository
 
 - ath10k-shutdown
 - bootmac
+- cellbroadcastd
 - default-flatpaks
 - hexagonrpc
 - idtp9418-kmod
