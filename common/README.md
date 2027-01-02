@@ -31,3 +31,4 @@ Patched packages from other repositories
 |---------|--------|
 | iio-sensor-proxy | upstream fedora, built from a newer upstream release with Qualcomm SSC (libssc) sensor support |
 | libqmi | upstream fedora, built from upstream's main branch for ModemManager; COPR lorbus/modemmanager |
+| ModemManager | upstream fedora, built from upstream's main branch with a fix for USSD codes; COPR lorbus/modemmanager |

@@ -1,0 +1,67 @@
+From 4a5620295b9b396ffd70ad259d9ca9e88757528c Mon Sep 17 00:00:00 2001
+From: Christian Glombek <c.glombek@cosa.systems>
+Date: Fri, 1 Jan 2027 08:26:08 +0100
+Subject: [PATCH] broadband-modem-qmi: Wait for the USSD response when the
+ session ends first
+
+When the network answers a USSD request and ends the session right away, the
+modem of the Fairphone 5 sends the release indication just before the response
+to the originate request. We failed the request with "USSD terminated by
+network" then, and the message of the network only ended up in the network
+notification property.
+
+Leave the request to the response if that is still to come. It either has the
+message or the error.
+
+Assisted-by: LLM
+---
+ src/mm-broadband-modem-qmi.c | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/src/mm-broadband-modem-qmi.c b/src/mm-broadband-modem-qmi.c
+index 48863c09..26f9733d 100644
+--- a/src/mm-broadband-modem-qmi.c
++++ b/src/mm-broadband-modem-qmi.c
+@@ -159,6 +159,7 @@ struct _MMBroadbandModemQmiPrivate {
+     gboolean ussd_unsolicited_events_enabled;
+     gboolean ussd_unsolicited_events_setup;
+     GTask *pending_ussd_action;
++    gboolean ussd_originate_ongoing;
+ 
+     /* Voice helpers */
+     guint all_call_status_indication_id;
+@@ -10354,6 +10355,14 @@ ussd_release_indication_cb (QmiClientVoice      *client,
+     mm_iface_modem_3gpp_ussd_update_state (MM_IFACE_MODEM_3GPP_USSD (self),
+                                            MM_MODEM_3GPP_USSD_SESSION_STATE_IDLE);
+ 
++    /* When the network ends the session right away, some modems send the release
++     * indication before the response to the originate request, which has the
++     * message of the network. Let the response complete the pending action. */
++    if (self->priv->pending_ussd_action && self->priv->ussd_originate_ongoing) {
++        mm_obj_dbg (self, "USSD release indication: waiting for the response to the originate request");
++        return;
++    }
++
+     error = g_error_new (MM_CORE_ERROR, MM_CORE_ERROR_ABORTED, "USSD terminated by network");
+ 
+     pending_task = g_steal_pointer (&self->priv->pending_ussd_action);
+@@ -10571,6 +10580,8 @@ voice_originate_ussd_ready (QmiClientVoice      *client,
+     GArray                      *uss_data = NULL;
+     gchar                       *utf8 = NULL;
+ 
++    self->priv->ussd_originate_ongoing = FALSE;
++
+     output = qmi_client_voice_originate_ussd_finish (client, res, &error);
+     if (!output)
+         g_prefix_error (&error, "QMI operation failed: ");
+@@ -10635,6 +10646,7 @@ modem_3gpp_ussd_send (MMIfaceModem3gppUssd *_self,
+ 
+             input = qmi_message_voice_originate_ussd_input_new ();
+             qmi_message_voice_originate_ussd_input_set_uss_data (input, scheme, encoded, NULL);
++            self->priv->ussd_originate_ongoing = TRUE;
+             qmi_client_voice_originate_ussd (QMI_CLIENT_VOICE (client), input, 100, NULL,
+                                              (GAsyncReadyCallback) voice_originate_ussd_ready,
+                                              g_object_ref (self)); /* full reference! */
+-- 
+2.98.0
+
